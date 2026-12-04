@@ -20,3 +20,17 @@ it("returns only a generic response without querying Snowflake for a denied visi
   expect(html).not.toContain("TABLE_NAME")
   expect(querySnowflake).not.toHaveBeenCalled()
 })
+
+it("explains the daily batch lag and batch-aware status thresholds to an authorized viewer", async () => {
+  vi.mocked(getDashboardSession).mockResolvedValue({ user: { email: "a@vercel.com" }, expires: "" })
+  vi.mocked(querySnowflake).mockReturnValue(new Promise(() => {}))
+  const html = renderToStaticMarkup(await DashboardPage())
+
+  expect(html).toContain("LAKEZERO_FINANCE")
+  expect(html).toContain("status by age of newest record")
+  expect(html).toContain("Orb lakehouse tables load once daily (~23:45 UTC); records up to ~40h old are normal.")
+  expect(html).toContain("Fresh (&lt;36h)")
+  expect(html).toContain("Delayed (36–48h)")
+  expect(html).toContain("Stale (&gt;48h, missed load)")
+  expect(html).not.toContain("Outdated")
+})

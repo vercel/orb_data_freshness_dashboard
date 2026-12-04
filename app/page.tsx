@@ -10,6 +10,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Skeleton } from "@/components/ui/skeleton"
+import { DELAYED_MAX_HOURS, FRESH_MAX_HOURS, getFreshnessStatus } from "@/lib/freshness"
 
 export const dynamic = "force-dynamic"
 
@@ -106,32 +107,7 @@ function getRelativeTime(date: Date): string {
   return `${diffDays}d ago`
 }
 
-function getFreshnessStatus(date: Date): { label: string; color: string } {
-  const now = new Date()
-  const diffMs = now.getTime() - date.getTime()
-  const diffHours = diffMs / (1000 * 60 * 60)
-
-  if (diffHours < 24) {
-    return { label: "Fresh", color: "bg-emerald-500/20 text-emerald-400" }
-  }
-  if (diffHours < 72) {
-    return { label: "Stale", color: "bg-amber-500/20 text-amber-400" }
-  }
-  return { label: "Outdated", color: "bg-red-500/20 text-red-400" }
-}
-
-function StatusDot({ date }: { date: Date }) {
-  const now = new Date()
-  const diffMs = now.getTime() - date.getTime()
-  const diffHours = diffMs / (1000 * 60 * 60)
-
-  let color = "bg-emerald-500"
-  if (diffHours >= 72) {
-    color = "bg-red-500"
-  } else if (diffHours >= 24) {
-    color = "bg-amber-500"
-  }
-
+function StatusDot({ color }: { color: string }) {
   return (
     <span className={`inline-block h-2 w-2 rounded-full ${color}`} />
   )
@@ -180,7 +156,7 @@ async function FreshnessTable() {
       <TableHeader>
         <TableRow className="border-border/50 hover:bg-transparent">
           <TableHead className="text-muted-foreground font-normal text-xs uppercase tracking-wider">Table</TableHead>
-          <TableHead className="text-muted-foreground font-normal text-xs uppercase tracking-wider">Latest Record</TableHead>
+          <TableHead className="text-muted-foreground font-normal text-xs uppercase tracking-wider">Newest Record (Age)</TableHead>
           <TableHead className="text-muted-foreground font-normal text-xs uppercase tracking-wider">Column</TableHead>
           <TableHead className="text-muted-foreground font-normal text-xs uppercase tracking-wider text-right">Status</TableHead>
         </TableRow>
@@ -193,7 +169,7 @@ async function FreshnessTable() {
             <TableRow key={row.TABLE_NAME} className="border-border/50">
               <TableCell>
                 <div className="flex items-center gap-3">
-                  <StatusDot date={date} />
+                  <StatusDot color={status.dotColor} />
                   <code className="font-mono text-sm text-foreground">
                     {row.TABLE_NAME}
                   </code>
@@ -215,7 +191,7 @@ async function FreshnessTable() {
                 </code>
               </TableCell>
               <TableCell className="text-right">
-                <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${status.color}`}>
+                <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${status.badgeColor}`}>
                   {status.label}
                 </span>
               </TableCell>
@@ -264,22 +240,27 @@ export default async function DashboardPage() {
           </Suspense>
         </div>
         
-        <footer className="mt-6 flex items-center justify-between text-xs text-muted-foreground">
-          <span>13 tables</span>
-          <span className="flex items-center gap-4">
-            <span className="flex items-center gap-1.5">
-              <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
-              Fresh (&lt;24h)
+        <footer className="mt-6 space-y-2 text-xs text-muted-foreground">
+          <div className="flex items-center justify-between">
+            <span>13 tables · status by age of newest record</span>
+            <span className="flex items-center gap-4">
+              <span className="flex items-center gap-1.5">
+                <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
+                {`Fresh (<${FRESH_MAX_HOURS}h)`}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="inline-block h-2 w-2 rounded-full bg-amber-500" />
+                {`Delayed (${FRESH_MAX_HOURS}–${DELAYED_MAX_HOURS}h)`}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="inline-block h-2 w-2 rounded-full bg-red-500" />
+                {`Stale (>${DELAYED_MAX_HOURS}h, missed load)`}
+              </span>
             </span>
-            <span className="flex items-center gap-1.5">
-              <span className="inline-block h-2 w-2 rounded-full bg-amber-500" />
-              Stale (1-3d)
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="inline-block h-2 w-2 rounded-full bg-red-500" />
-              Outdated (&gt;3d)
-            </span>
-          </span>
+          </div>
+          <p>
+            Orb lakehouse tables load once daily (~23:45 UTC); records up to ~40h old are normal.
+          </p>
         </footer>
       </div>
     </main>
