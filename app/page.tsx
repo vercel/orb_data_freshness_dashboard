@@ -254,12 +254,12 @@ export default async function DashboardPage() {
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="inline-block h-2 w-2 rounded-full bg-red-500" />
-                {`Stale (>${DELAYED_MAX_HOURS}h, missed load)`}
+                {`Stale (>${DELAYED_MAX_HOURS}h)`}
               </span>
             </span>
           </div>
           <p>
-            Orb lakehouse tables load once daily (~23:45 UTC); records up to ~40h old are normal.
+            Orb lakehouse tables load once daily (~23:45 UTC). Status is the age of the newest record in each table, not load health: records up to ~40h old are normal, and low-churn tables (coupons, plans) can be older with no missed load.
           </p>
         </footer>
       </div>

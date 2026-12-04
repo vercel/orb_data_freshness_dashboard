@@ -28,9 +28,9 @@ it("explains the daily batch lag and batch-aware status thresholds to an authori
 
   expect(html).toContain("LAKEZERO_FINANCE")
   expect(html).toContain("status by age of newest record")
-  expect(html).toContain("Orb lakehouse tables load once daily (~23:45 UTC); records up to ~40h old are normal.")
+  expect(html).toContain("Orb lakehouse tables load once daily (~23:45 UTC). Status is the age of the newest record in each table, not load health: records up to ~40h old are normal, and low-churn tables (coupons, plans) can be older with no missed load.")
   expect(html).toContain("Fresh (&lt;36h)")
   expect(html).toContain("Delayed (36–48h)")
-  expect(html).toContain("Stale (&gt;48h, missed load)")
+  expect(html).toContain("Stale (&gt;48h)")
   expect(html).not.toContain("Outdated")
 })

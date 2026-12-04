@@ -1,7 +1,8 @@
 // Status thresholds for the age of a table's newest record.
 // Lakehouse Orb tables load once daily (~23:45 UTC), so a healthy table can be
 // 16-40h old. Thresholds match dbt source freshness for these tables
-// (warn_after 36h is "Delayed"; anything past 48h means a daily load was missed).
+// (warn_after 36h is "Delayed", past 48h is "Stale"). This measures record age, not load
+// health: a low-churn table (coupons, plans) can be older than 48h with no missed load.
 export const FRESH_MAX_HOURS = 36
 export const DELAYED_MAX_HOURS = 48
 
