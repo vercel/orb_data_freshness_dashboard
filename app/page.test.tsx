@@ -16,6 +16,7 @@ it("returns only a generic response without querying Snowflake for a denied visi
   expect(html).toContain("Access restricted")
   expect(html).toContain("/api/auth/signin")
   expect(html).not.toContain("ORB_DATA_CONNECT")
+  expect(html).not.toContain("sources/orb")
   expect(html).not.toContain("TABLE_NAME")
   expect(querySnowflake).not.toHaveBeenCalled()
 })

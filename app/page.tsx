@@ -20,35 +20,35 @@ interface TableFreshness {
 }
 
 async function getTableFreshness(): Promise<TableFreshness[]> {
-  // Tables with CREATED_AT (preferred)
-  // Tables with only UPDATED_AT: ADJUSTMENT_SOURCE, COUPON_REDEMPTION_SOURCE, COUPON_SOURCE, 
-  //   DAILY_LINE_ITEM_REVENUE_SOURCE, SUBSCRIPTION_VERSION_SOURCE
+  // Lakehouse Orb current-state tables (o2flow, loaded from Orb's S3 export).
+  // Freshness is MAX(updated_at), the merge watermark o2flow and dbt source freshness use.
+  // Cast to TIMESTAMP_TZ so the SDK returns the same type the old DWH_RAW (legacy) columns did.
   const query = `
-    SELECT 'ADJUSTMENT_SOURCE' AS TABLE_NAME, MAX(UPDATED_AT) AS LATEST_TIMESTAMP, 'UPDATED_AT' AS TIMESTAMP_COLUMN FROM DWH_PREP.ORB_DATA_CONNECT.ADJUSTMENT_SOURCE
+    SELECT 'adjustment_current' AS TABLE_NAME, MAX("updated_at")::TIMESTAMP_TZ AS LATEST_TIMESTAMP, 'updated_at' AS TIMESTAMP_COLUMN FROM LAKEZERO_FINANCE."sources/orb"."adjustment_current"
     UNION ALL
-    SELECT 'COUPON_REDEMPTION_SOURCE', MAX(UPDATED_AT), 'UPDATED_AT' FROM DWH_PREP.ORB_DATA_CONNECT.COUPON_REDEMPTION_SOURCE
+    SELECT 'coupon_redemption_current', MAX("updated_at")::TIMESTAMP_TZ, 'updated_at' FROM LAKEZERO_FINANCE."sources/orb"."coupon_redemption_current"
     UNION ALL
-    SELECT 'COUPON_SOURCE', MAX(UPDATED_AT), 'UPDATED_AT' FROM DWH_PREP.ORB_DATA_CONNECT.COUPON_SOURCE
+    SELECT 'coupon_current', MAX("updated_at")::TIMESTAMP_TZ, 'updated_at' FROM LAKEZERO_FINANCE."sources/orb"."coupon_current"
     UNION ALL
-    SELECT 'CREDIT_LEDGER_ENTRY_SOURCE', MAX(CREATED_AT), 'CREATED_AT' FROM DWH_PREP.ORB_DATA_CONNECT.CREDIT_LEDGER_ENTRY_SOURCE
+    SELECT 'credit_ledger_entry_current', MAX("updated_at")::TIMESTAMP_TZ, 'updated_at' FROM LAKEZERO_FINANCE."sources/orb"."credit_ledger_entry_current"
     UNION ALL
-    SELECT 'CUSTOMER_BALANCE_TRANSACTION_SOURCE', MAX(CREATED_AT), 'CREATED_AT' FROM DWH_PREP.ORB_DATA_CONNECT.CUSTOMER_BALANCE_TRANSACTION_SOURCE
+    SELECT 'customer_balance_transaction_current', MAX("updated_at")::TIMESTAMP_TZ, 'updated_at' FROM LAKEZERO_FINANCE."sources/orb"."customer_balance_transaction_current"
     UNION ALL
-    SELECT 'CUSTOMER_SOURCE', MAX(CREATED_AT), 'CREATED_AT' FROM DWH_PREP.ORB_DATA_CONNECT.CUSTOMER_SOURCE
+    SELECT 'customer_current', MAX("updated_at")::TIMESTAMP_TZ, 'updated_at' FROM LAKEZERO_FINANCE."sources/orb"."customer_current"
     UNION ALL
-    SELECT 'DAILY_LINE_ITEM_REVENUE_SOURCE', MAX(UPDATED_AT), 'UPDATED_AT' FROM DWH_PREP.ORB_DATA_CONNECT.DAILY_LINE_ITEM_REVENUE_SOURCE
+    SELECT 'daily_line_item_revenue_current', MAX("updated_at")::TIMESTAMP_TZ, 'updated_at' FROM LAKEZERO_FINANCE."sources/orb"."daily_line_item_revenue_current"
     UNION ALL
-    SELECT 'INVOICE_LINE_ITEM_BILLING_SOURCE', MAX(UPDATED_AT), 'UPDATED_AT' FROM DWH_PREP.ORB_DATA_CONNECT.INVOICE_LINE_ITEM_BILLING_SOURCE
+    SELECT 'invoice_line_item_billing_current', MAX("updated_at")::TIMESTAMP_TZ, 'updated_at' FROM LAKEZERO_FINANCE."sources/orb"."invoice_line_item_billing_current"
     UNION ALL
-    SELECT 'INVOICE_METADATA_SOURCE', MAX(CREATED_AT), 'CREATED_AT' FROM DWH_PREP.ORB_DATA_CONNECT.INVOICE_METADATA_SOURCE
+    SELECT 'invoice_metadata_current', MAX("updated_at")::TIMESTAMP_TZ, 'updated_at' FROM LAKEZERO_FINANCE."sources/orb"."invoice_metadata_current"
     UNION ALL
-    SELECT 'PLAN_SOURCE', MAX(CREATED_AT), 'CREATED_AT' FROM DWH_PREP.ORB_DATA_CONNECT.PLAN_SOURCE
+    SELECT 'plan_current', MAX("updated_at")::TIMESTAMP_TZ, 'updated_at' FROM LAKEZERO_FINANCE."sources/orb"."plan_current"
     UNION ALL
-    SELECT 'PRICE_INTERVAL_SOURCE', MAX(CREATED_AT), 'CREATED_AT' FROM DWH_PREP.ORB_DATA_CONNECT.PRICE_INTERVAL_SOURCE
+    SELECT 'price_interval_current', MAX("updated_at")::TIMESTAMP_TZ, 'updated_at' FROM LAKEZERO_FINANCE."sources/orb"."price_interval_current"
     UNION ALL
-    SELECT 'SUBSCRIPTION_SOURCE', MAX(CREATED_AT), 'CREATED_AT' FROM DWH_PREP.ORB_DATA_CONNECT.SUBSCRIPTION_SOURCE
+    SELECT 'subscription_current', MAX("updated_at")::TIMESTAMP_TZ, 'updated_at' FROM LAKEZERO_FINANCE."sources/orb"."subscription_current"
     UNION ALL
-    SELECT 'SUBSCRIPTION_VERSION_SOURCE', MAX(UPDATED_AT), 'UPDATED_AT' FROM DWH_PREP.ORB_DATA_CONNECT.SUBSCRIPTION_VERSION_SOURCE
+    SELECT 'subscription_version_current', MAX("updated_at")::TIMESTAMP_TZ, 'updated_at' FROM LAKEZERO_FINANCE."sources/orb"."subscription_version_current"
     ORDER BY LATEST_TIMESTAMP DESC
   `
   return querySnowflake<TableFreshness>(query)
@@ -248,12 +248,12 @@ export default async function DashboardPage() {
       <div className="mx-auto max-w-4xl px-6 py-16">
         <header className="mb-10">
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-            Orb Data Connect
+            Orb Lakehouse
           </h1>
           <p className="mt-2 text-muted-foreground">
             Data freshness for{" "}
             <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-sm text-foreground">
-              DWH_PREP.ORB_DATA_CONNECT
+              LAKEZERO_FINANCE."sources/orb"
             </code>
           </p>
         </header>

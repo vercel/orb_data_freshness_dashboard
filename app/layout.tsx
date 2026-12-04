@@ -8,7 +8,7 @@ const _geistMono = Geist_Mono({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: 'Orb Data Freshness Dashboard',
-  description: 'Monitor the latest data in Orb Data Connect tables',
+  description: 'Monitor the latest data in the lakehouse Orb tables',
   generator: 'v0.app',
   icons: {
     icon: [
